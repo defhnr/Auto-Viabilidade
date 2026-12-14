@@ -1,0 +1,13 @@
+COMO ADICIONAR A DOCUMENTAÇÃO AO GIT
+
+1. Copie README_VIABILIDADE.md e a pasta docs/ para a raiz do repositório da aplicação.
+2. Se já houver um README.md do MCP, preserve-o e acrescente um link:
+
+   [Aplicação de viabilidade FTTH](README_VIABILIDADE.md)
+
+3. Se o repositório for dedicado apenas ao aplicativo, você pode usar README_VIABILIDADE.md como README.md. Nesse caso, ajuste o link em docs/PLANO_IMPLANTACAO.md.
+4. A pasta apresentacao/ contém o PDF para apresentação e o DOCX editável. Ela pode ser mantida no Git se fizer parte do padrão da equipe.
+5. Revise o conteúdo e faça o commit pelo fluxo habitual do seu repositório.
+
+Este pacote contém somente documentação. Não inclui o aplicativo nem altera o repositório.
+Documentação preparada em 14/12/2026 com base na revisão 4 do pacote de execução.
