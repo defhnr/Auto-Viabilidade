@@ -1,0 +1,25 @@
+name: Testes do portfolio
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: JavaScript e algoritmo de percurso
+        run: |
+          npm run check
+          npm test
+      - name: Dependencia opcional do servidor MCP
+        run: python -m pip install -r requirements-mcp.txt
+      - name: Provedor e protocolo MCP
+        run: python -m unittest discover -s tests -p 'test_*.py' -v

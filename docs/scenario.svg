@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" role="img" aria-labelledby="title desc">
+  <title id="title">A CTO mais próxima em linha reta pode exigir a maior volta</title><desc id="desc">Cenário fictício: um imóvel tem uma CTO a dez metros em linha reta, com percurso de duzentos e dez metros pelas ruas. Outra CTO tem percurso de sessenta metros.</desc>
+  <rect width="900" height="370" fill="#f4f1e9"/>
+  <text x="32" y="36" font-family="monospace" font-size="12" fill="#694b72">AUTO-VIABILIDADE / FTTH LAB · DADOS FICTÍCIOS</text>
+  <text x="32" y="70" font-family="Georgia,serif" font-size="27" font-weight="bold" fill="#302239">Proximidade não define o percurso.</text>
+  <path d="M380 265V125H700V265" fill="none" stroke="#b44e2c" stroke-width="6"/>
+  <path d="M380 265H130" fill="none" stroke="#694b72" stroke-width="6"/>
+  <path d="M400 265H680" fill="none" stroke="#aaa1ac" stroke-width="2" stroke-dasharray="7 6"/>
+  <rect x="423" y="109" width="234" height="32" fill="#f4f1e9"/>
+  <text x="540" y="131" text-anchor="middle" font-family="monospace" font-size="17" fill="#b44e2c">210 m pelas ruas</text>
+  <text x="540" y="246" text-anchor="middle" font-family="monospace" font-size="14" fill="#685d6b">10 m em linha reta</text>
+  <rect x="160" y="245" width="183" height="38" fill="#d9ee8a"/>
+  <text x="252" y="269" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#302239">60 m pelas ruas</text>
+  <rect x="122" y="257" width="16" height="16" fill="#694b72"/>
+  <rect x="692" y="257" width="16" height="16" fill="#b44e2c"/>
+  <path d="M380 254L391 265L380 276L369 265Z" fill="#302239"/>
+  <text x="130" y="310" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#302239">CTO alternativa</text>
+  <text x="380" y="310" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#302239">Entrada do imóvel</text>
+  <text x="700" y="310" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#302239">CTO mais próxima</text>
+  <text x="32" y="349" font-family="sans-serif" font-size="11" fill="#685d6b">Diagrama explicativo, fora de escala. A demonstração calcula o grafo métrico do cenário.</text>
+</svg>

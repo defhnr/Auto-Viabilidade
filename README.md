@@ -1,161 +1,120 @@
-# Viabilidade FTTH para atendimento interno
+# Auto-Viabilidade · FTTH Lab
 
-Aplicativo da GalizaNET para consultar CTOs, portas livres e percurso estimado até o imóvel. O atendimento informa endereço, CEP, coordenadas ou um link completo do Maps, confirma a entrada do imóvel e recebe uma ficha padronizada.
+**Consulta de viabilidade de fibra por percurso de ruas e disponibilidade de portas.** Um projeto de portfólio de [Carlos Henrique](https://github.com/defhnr), voltado a redes, suporte técnico e automação.
 
-A consulta funciona com ViaCEP, OpenStreetMap e o conector MCP do GeoSite. ChatGPT e Codex não participam da execução do aplicativo.
+[![Testes](https://github.com/defhnr/Auto-Viabilidade/actions/workflows/ci.yml/badge.svg)](https://github.com/defhnr/Auto-Viabilidade/actions/workflows/ci.yml)
 
-**Estado documentado em 14/12/2026:** aplicação local implementada, com modos de demonstração removidos. O uso em um PC e o acesso compartilhado pela equipe são etapas diferentes: a versão atual atende em `127.0.0.1:8743`; a publicação por link interno ainda precisa de adaptação e implantação.
+Uma CTO pode estar a **10 metros em linha reta**, mas exigir **210 metros pelas ruas**. Este laboratório compara os caminhos possíveis, verifica portas livres e monta uma ficha de atendimento. A demonstração usa dados inteiramente fictícios e funciona sem credenciais ou APIs externas.
 
-## O que a versão atual entrega
+![Cenário fictício: 10 m em linha reta, 210 m pelas ruas e alternativa de 60 m](docs/scenario.svg)
 
-| Recurso | Comportamento |
+## Experimentar em dois minutos
+
+Requisitos da interface: **Python 3** para servir os arquivos e um navegador atual. Não há dependências JavaScript para instalar.
+
+```bash
+git clone https://github.com/defhnr/Auto-Viabilidade.git
+cd Auto-Viabilidade
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+Abra **http://127.0.0.1:8080/demo/**. No Windows, se necessário, use `py -m http.server 8080 --bind 127.0.0.1`. Não abra o HTML diretamente por `file://`: a interface carrega seu JSON local por HTTP.
+
+O servidor acima é apenas para desenvolvimento local. A demonstração também pode ser hospedada como site estático. **Este README não pressupõe que o GitHub Pages esteja habilitado.**
+
+## O que testar
+
+1. **Comparar percursos:** a CTO com menor distância em linha reta perde para uma alternativa com menor percurso pelas ruas.
+2. **Outro ponto de instalação:** uma CTO próxima não possui porta livre confirmada; a busca continua nas outras candidatas.
+3. **Trecho sem ligação:** o grafo não contém uma rota até as CTOs. A ferramenta pede conferência, sem afirmar inviabilidade física.
+4. **Mudança de disponibilidade:** na ficha, abra o experimento e ocupe a porta escolhida. Ao copiar, a ferramenta confere novamente e troca para uma livre.
+5. **CTO lotada:** ocupe todas as portas livres. A cópia fica bloqueada quando a nova consulta não confirma disponibilidade.
+
+As mudanças do experimento ficam somente na aba. **Restaurar cenário** recupera a base original. Nenhuma porta real é consultada, ocupada ou reservada.
+
+## Recursos desta edição pública
+
+| Recurso | Implementação |
 |---|---|
-| Endereço e CEP | ViaCEP preenche os dados postais e pesquisa ruas por cidade e UF. |
-| Localização | OpenStreetMap/Nominatim localiza a rua; o operador confirma a entrada do imóvel no mapa. |
-| Pino e Maps | Aceita coordenadas ou uma URL completa que contenha coordenadas. |
-| CTOs | Consulta o cadastro atual do GeoSite dentro do raio e do recorte utilizados. |
-| Disponibilidade | Seleciona uma porta livre de atendimento, mantendo a identificação do splitter. |
-| Percurso | Ordena as CTOs pelo percurso na malha de ruas local e inclui os acessos estimados nas extremidades. |
-| Cópia da ficha | Consulta as portas novamente, atualiza a seleção se necessário e bloqueia a cópia se não houver porta livre confirmada. |
+| Percurso pelas ruas | Grafo métrico, projeção nos segmentos e algoritmo de Dijkstra. |
+| Escolha da CTO | Filtro por raio e ordenação por percurso estimado. |
+| Disponibilidade | Somente portas explicitamente livres; desconhecida não equivale a livre. |
+| Nova checagem | Disponibilidade consultada novamente antes da cópia. |
+| Resultado | Ficha com CTO, porta, VLAN, metragem e posição fictícia. |
+| Interface | HTML, CSS, JavaScript modular e Canvas; sem framework ou build. |
+| MCP opcional | Servidor Python com duas ferramentas de leitura sobre a mesma base fictícia. |
+| Qualidade | Testes de negócio, teste do protocolo MCP e integração contínua. |
 
-O aplicativo faz consultas de leitura. A seleção de uma porta **não realiza reserva** no GeoSite.
+As posições usam **X/Y em metros em um plano inventado**, sem latitude/longitude real. As VLANs são valores de exemplo, sem relação com provisionamento em OLT. O cálculo inclui os acessos entre os pontos e as ruas.
 
-## Ficha de atendimento
+## Arquitetura e organização
 
-O texto copiado contém somente os cinco campos abaixo. Os valores são preenchidos pela consulta e pela medição, quando informada pelo operador.
-
-```text
-CTO: código da CTO
-PORTA: número da porta
-VLAN: valor identificado no código da CTO (inferida)
-DISTÂNCIA Cliente/CTO: metragem estimada pelas ruas ou medida em campo
-Localização da CTO: latitude, longitude
-```
-
-A fonte e o horário da consulta permanecem visíveis na interface, fora do texto copiado.
-
-## Alcance e limites
-
-- O raio inicial é de **500 metros**, ajustável até **2.000 metros**. Esse raio filtra candidatas pela proximidade; a ordenação do atendimento usa o percurso pelas ruas.
-- A malha local cobre recortes de **Aguada Nova (Lapão), Canarana, Central, Irecê, João Dourado, Lapão, Presidente Dutra e Uibaí**. Não representa cobertura integral de todos os municípios.
-- As ruas são uma fotografia do OpenStreetMap de **24/11/2026**. Elas não são atualizadas ao vivo nesta versão.
-- As CTOs e portas são consultadas no GeoSite durante o uso. Não há uma cópia estática completa do cadastro de CTOs no aplicativo.
-- Uma CTO precisa estar no raio, dentro do recorte disponível e ligada a um percurso mapeado para aparecer entre as candidatas. Não foi realizada uma conferência global de completude do cadastro.
-- CEP geral de cidade ou distrito exige completar a rua. O resultado de uma rua não comprova a posição da residência; é necessário confirmar o pino da entrada.
-- A metragem pelas ruas é estimada e não comprova o trajeto nos postes. A VLAN continua inferida pelo código da CTO, sem validação de provisionamento na OLT.
-- Uma porta livre no cadastro pode mudar de estado após a consulta. A nova checagem ao copiar reduz o uso de informação antiga, mas não substitui uma reserva.
-
-## Executar no Windows
-
-### Requisitos
-
-- `uv` instalado para executar os scripts ou gerar o novo executável.
-- Conta autorizada na API do GeoSite, configurada no perfil que executará o programa.
-- Acesso de rede aos serviços GeoSite, ViaCEP e ao geocodificador configurado.
-
-### Iniciar
-
-1. Extraia o pacote de execução em uma pasta própria.
-2. Abra `Iniciar_Viabilidade.cmd`.
-3. A interface abre no navegador em `http://127.0.0.1:8743`.
-4. Escolha **Endereço / CEP** ou **Pino / Maps** e faça a consulta.
-
-Para configurar a conta do GeoSite pela primeira vez, abra um terminal na pasta e execute:
-
-```bat
-uv run --with tzdata --script server.py --configurar
-```
-
-As credenciais ficam fora do projeto, em `%USERPROFILE%\.config\galizanet-geosite\credenciais.json`. O arquivo contém dados de acesso e deve permanecer restrito ao perfil local, fora do Git e de compartilhamentos. Nunca coloque a senha no código da interface.
-
-### Gerar o executável
-
-Execute `Gerar_Executavel.cmd` no Windows. O script prepara o arquivo `dist\ViabilidadeFTTH_GeoSite.exe` com PyInstaller. A geração e a validação desse binário no Windows ainda precisam ser concluídas no ambiente de destino.
-
-## Componentes
-
-| Arquivo ou pasta | Responsabilidade |
+| Caminho | Responsabilidade |
 |---|---|
-| `app_viabilidade.py` | Servidor HTTP local e cliente que chama as ferramentas MCP. |
-| `server.py` | Autenticação e ferramentas de consulta do GeoSite. |
-| `enderecos.py` | ViaCEP, localização de ruas, cache e controle de frequência de consultas. |
-| `web/index.html` | Tela de atendimento. |
-| `web/central.mjs` | Fluxo da consulta, mapa, escolha de CTO e cópia da ficha. |
-| `web/enderecos.mjs` | Formulário postal e confirmação do pino. |
-| `web/rede.mjs` | Cálculo do percurso na malha de ruas e montagem da ficha. |
-| `web/dados/` | Mapas locais de ruas e índice das áreas disponíveis; sem cadastros estáticos de CTOs. |
-| `custeio.py` | Dependência preservada do servidor original; não é um recurso acionado pela interface de viabilidade. |
+| `demo/data/network.json` | Cenário fictício compartilhado pela interface e pelo MCP. |
+| `demo/src/network.mjs` | Grafo, percurso, estados de portas e formatação da ficha. |
+| `demo/src/provider.mjs` | Provedor local isolado, com mudanças em memória para os experimentos. |
+| `demo/src/app.mjs` | Interface, mapa, seleção de CTO e nova conferência ao copiar. |
+| `mcp_demo/provider.py` | Provedor Python de consulta, sem operações de alteração. |
+| `mcp_demo/server.py` | Exposição das duas ferramentas MCP por stdio. |
+| `tests/` | Regras do grafo, estados de portas, validação e protocolo MCP. |
+| `docs/` | Arquitetura, estudo de caso, escopo e evolução. |
 
-O aplicativo reaproveita o conector MCP do GeoSite disponibilizado pela equipe. A integração não exige um modelo de IA para escolher ou executar as ferramentas.
+A demonstração web chama o provedor JavaScript local. O servidor MCP é uma **segunda interface opcional** para o mesmo cenário: ele não é necessário para abrir a página e não recebe chamadas dela. Nenhum modelo de IA é necessário para executar os cálculos ou consultas.
 
-## Fluxo técnico
+Leia a [arquitetura](docs/ARCHITECTURE.md) e o [estudo de caso](docs/CASE_STUDY.md).
 
-```mermaid
-flowchart TB
-    A[Atendente] --> B[Interface de viabilidade]
-    B --> C[Servidor local da aplicação]
-    B --> D[Mapas locais de ruas]
-    C --> E[ViaCEP]
-    C --> F[Nominatim]
-    C --> G[Servidor MCP GeoSite]
-    G --> H[API GeoSite]
+## Executar o MCP opcional
+
+Requisitos: **Python 3.12+** e a dependência indicada em `requirements-mcp.txt`.
+
+```bash
+python -m pip install -r requirements-mcp.txt
+python -m mcp_demo.server
 ```
 
-As ferramentas de leitura adicionadas para a interface são `listar_ctos_proximas` e `consultar_portas_cto`. O cálculo das rotas ocorre na interface usando os mapas locais; o backend trata endereços e chamadas MCP.
+Esse comando inicia um servidor de protocolo stdio para um cliente MCP, não um servidor de páginas. Configure o cliente com o executável Python, os argumentos `-m mcp_demo.server` e a raiz do repositório como diretório de trabalho.
 
-## Geocodificação e cache
+| Ferramenta | Entrada | Retorno |
+|---|---|---|
+| `demo_listar_ctos` | `x`, `y`, `raio_metros` | CTOs fictícias dentro do raio; sem portas. |
+| `demo_consultar_portas` | `cto` | Portas e lista de livres da CTO fictícia; sem reserva. |
 
-O uso do Nominatim público segue a [política do serviço](https://operations.osmfoundation.org/policies/nominatim/): busca acionada pelo operador, sem autocomplete, com identificação da aplicação, cache e limite de uma requisição por segundo. O limite do provedor considera a aplicação inteira, somando os usuários.
+Exemplo de argumentos: `{"x": 0.0, "y": 0.0, "raio_metros": 500.0}` e `{"cto": "CTO-DEMO-1002-01"}`. O MCP Python não implementa os botões de alteração do cenário da interface.
 
-Na versão local, o controle de frequência é compartilhado por processos que usam o mesmo perfil/cache. Para várias estações simultâneas, o projeto precisa centralizar esse controle ou usar uma instância própria/um provedor compatível.
+## Testes
 
-O cache fica em `%LOCALAPPDATA%\GalizaNet\Viabilidade\enderecos.sqlite3`; sem `LOCALAPPDATA`, usa `~/.cache/GalizaNet/Viabilidade/enderecos.sqlite3`. Ele guarda respostas públicas de ruas e CEPs. O número de residência permanece no aplicativo e não é enviado ao geocodificador público.
+Node.js 20+ é necessário para os testes JavaScript. Não é necessário executar `npm install`.
 
-A variável `FTTH_GEOCODER_URL` permite trocar o endpoint de busca por outro serviço compatível com Nominatim, sem alterar o código.
-
-## Validação e prontidão
-
-| Evidência | Situação |
-|---|---|
-| Consulta GeoSite no PC do operador | Funcionamento confirmado pelo usuário durante a integração. |
-| Cópia completa de desenvolvimento | 47 testes Python e 19 subtestes passaram. |
-| Percurso e formato da ficha | 3 testes Node.js passaram. |
-| Fluxo no navegador | Endereço/CEP, pino, consulta via MCP e cópia verificados com respostas controladas dos provedores. |
-| Pacote final extraído | Inicialização do servidor MCP real e da interface, rejeição de entradas inválidas e encerramento verificados sem consultar produção. |
-| Versão atual no Windows com serviços reais | Validação final pendente no ambiente de destino. |
-| Acesso compartilhado por link interno | Proposto; ainda não implementado. |
-
-Os testes controlados pertencem ao desenvolvimento. O pacote de execução não contém modos de simulação, fixtures ou servidores de demonstração.
-
-## Colocar na rotina da equipe
-
-A proposta é iniciar em uma estação do atendimento, acompanhar as primeiras consultas reais e registrar ajustes de endereço, porta e percurso. O acesso por link interno vem depois, com backend preparado para vários operadores, gestão de credenciais, cache central e manutenção dos mapas.
-
-O detalhamento está em [Plano de implantação](docs/PLANO_IMPLANTACAO.md). A proposta para a gestão está em [Apresentação do projeto](docs/APRESENTACAO_GESTAO.md).
-
-## Cuidados ao versionar
-
-Adicione o código da aplicação, os mapas e a documentação. Mantenha credenciais, caches, ambientes locais e artefatos de build fora do versionamento. Acrescente ao `.gitignore` existente, quando aplicável:
-
-```gitignore
-.env
-.env.*
-credenciais.json
-*.sqlite
-*.sqlite3
-*.sqlite3-*
-__pycache__/
-.pytest_cache/
-.venv/
-build/
-dist/
-*.spec
+```bash
+npm run check
+npm test
 ```
 
-## Referências
+Após instalar a dependência MCP:
 
-- [ViaCEP: consulta postal e pesquisa por endereço](https://viacep.com.br/).
-- [Nominatim: busca de localizações](https://nominatim.org/release-docs/latest/api/Search/).
-- [Nominatim: política de uso](https://operations.osmfoundation.org/policies/nominatim/).
-- [SDK Python do MCP](https://github.com/modelcontextprotocol/python-sdk).
-- [PyInstaller: geração do executável](https://pyinstaller.org/en/stable/usage.html).
+```bash
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+**Validação local desta edição:** 14 testes JavaScript e 8 testes Python passaram, incluindo uma comunicação MCP real por stdio. Os testes cobrem desvio pelas ruas, pontos na mesma aresta, acessos, raio, trecho desconectado, portas desconhecidas, mudança de disponibilidade e ausência de reserva. A validação no navegador está registrada em [VALIDATION.md](docs/VALIDATION.md). O status da execução no GitHub aparece no badge acima.
+
+## Contexto, autoria e limites
+
+O projeto parte de um problema observado em rotinas de suporte de redes FTTH: reunir localização, caminho provável e disponibilidade cadastral para apoiar o atendimento. A edição pública é um laboratório reimplementado para avaliação técnica e aprendizagem.
+
+O trabalho envolveu definição de requisitos, integração de consultas, revisão do fluxo de atendimento, documentação e testes, com apoio de ferramentas de IA. O conector corporativo utilizado no protótipo operacional foi disponibilizado pela equipe; **seu código e os dados da empresa não estão incluídos nem licenciados por este repositório**.
+
+Esta edição não inclui autenticação corporativa, busca real por CEP/endereço, acesso ao GeoSite, mapas operacionais, cadastro de clientes ou publicação em uma VM. Esses temas pertencem a outra etapa do projeto. A decisão sobre implantação interna foi adiada.
+
+A metragem é uma estimativa do grafo. Ela não representa projeto óptico, análise de potência, disponibilidade de postes ou aprovação de instalação. Não há ganho de tempo, retorno financeiro ou implantação em produção comprovados por esta demonstração.
+
+## Próximos passos
+
+Veja o [roadmap](docs/ROADMAP.md). Sugestões e problemas podem ser registrados em [Issues](https://github.com/defhnr/Auto-Viabilidade/issues).
+
+O código desta edição pública está sob a [licença MIT](LICENSE). A política de dados e contribuições está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### English overview
+
+An FTTH feasibility lab demonstrating street-graph routing, confirmed free-port selection and availability rechecks before copying a five-field report. The browser demo uses a synthetic metric coordinate system and no external API. An optional Python MCP server exposes read-only queries over the same synthetic dataset. No operator credentials, production network data or internal adapter code are included.

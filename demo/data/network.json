@@ -1,0 +1,19 @@
+{
+  "name": "Bairro de demonstração",
+  "synthetic": true,
+  "unit": "metres",
+  "bounds": [-100, -70, 360, 260],
+  "nodes": [[0,0],[0,100],[10,100],[10,0],[-60,0],[0,200],[120,200],[120,100],[120,0],[240,200],[240,100],[240,0],[320,30],[350,90]],
+  "edges": [[0,1,"Rua A"],[1,2,"Travessa A"],[2,3,"Rua B"],[0,4,"Rua C"],[1,5,"Rua A"],[5,6,"Avenida Norte"],[6,7,"Rua D"],[7,8,"Rua D"],[6,9,"Avenida Norte"],[9,10,"Rua E"],[10,11,"Rua E"],[7,10,"Rua Central"],[12,13,"Trecho isolado"]],
+  "ctos": [
+    {"id":"CTO-DEMO-1001-01","x":10,"y":0,"vlan":1001,"ports":[{"number":1,"status":"occupied"},{"number":2,"status":"free"},{"number":3,"status":"unknown"},{"number":4,"status":"free"}]},
+    {"id":"CTO-DEMO-1002-01","x":-60,"y":0,"vlan":1002,"ports":[{"number":1,"status":"occupied"},{"number":2,"status":"free"},{"number":3,"status":"occupied"},{"number":4,"status":"free"}]},
+    {"id":"CTO-DEMO-1003-01","x":120,"y":180,"vlan":1003,"ports":[{"number":1,"status":"occupied"},{"number":2,"status":"unknown"},{"number":3,"status":"occupied"},{"number":4,"status":"occupied"}]},
+    {"id":"CTO-DEMO-1004-01","x":240,"y":90,"vlan":1004,"ports":[{"number":1,"status":"free"},{"number":2,"status":"occupied"},{"number":3,"status":"free"},{"number":4,"status":"unknown"}]}
+  ],
+  "scenarios": [
+    {"id":"detour","name":"Comparar percursos","point":{"x":0,"y":0},"description":"A CTO a 10 m em linha reta exige uma volta de 210 m pelas ruas. A outra tem percurso de 60 m."},
+    {"id":"north","name":"Outro ponto de instalação","point":{"x":100,"y":200},"description":"O cenário também contém uma CTO próxima sem porta livre confirmada. A busca continua nas outras candidatas."},
+    {"id":"isolated","name":"Trecho sem ligação","point":{"x":330,"y":50},"description":"Este trecho não tem ligação no grafo até as CTOs. Ausência de rota mapeada exige conferência e não comprova inviabilidade física."}
+  ]
+}

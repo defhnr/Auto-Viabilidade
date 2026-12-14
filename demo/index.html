@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratório de viabilidade FTTH com grafo de ruas, disponibilidade de portas e dados inteiramente fictícios.">
+  <meta name="theme-color" content="#302239">
+  <title>Auto-Viabilidade · Laboratório FTTH</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header><div class="shell top"><a class="wordmark" href="../">Auto-Viabilidade<span>FTTH / LAB</span></a><a href="https://github.com/defhnr/Auto-Viabilidade">Código no GitHub</a></div></header>
+  <main class="shell">
+    <section class="hero"><div><p class="eyebrow">Redes · Algoritmos · Automação</p><h1>A CTO mais perto<br>pode exigir a maior volta.</h1><p class="intro">Explore uma consulta de viabilidade pelo percurso das ruas e pela disponibilidade de portas.</p></div><div class="stamp">PORTFÓLIO<br><strong>01 / FTTH</strong><span>Carlos Henrique</span></div></section>
+    <aside class="notice"><strong>Laboratório com dados fictícios.</strong> Ruas, CTOs, VLANs e coordenadas deste cenário são inventadas. A demonstração não consulta uma operadora nem aprova instalações reais.</aside>
+    <dl class="metrics"><div><dt>CTOs no cenário</dt><dd id="countCtos">—</dd></div><div><dt>Portas livres fictícias</dt><dd id="countFree">—</dd></div><div><dt>Algoritmo de percurso</dt><dd class="word">Dijkstra</dd></div><div><dt>Reserva de porta</dt><dd class="word">Não realiza</dd></div></dl>
+    <div class="workspace">
+      <section class="panel controls"><p class="eyebrow">01 · Defina a entrada</p><h2>Consultar o cenário</h2>
+        <label for="scenario">Situação de exemplo</label><select id="scenario"><option>Carregando…</option></select><p id="scenarioDescription" class="help"></p>
+        <form id="queryForm"><div class="fields"><label for="x">X (metros)<input id="x" type="number" step="any" min="-100" max="360" required value="0"></label><label for="y">Y (metros)<input id="y" type="number" step="any" min="-70" max="260" required value="0"></label></div><label for="radius">Raio em linha reta (m)</label><input id="radius" type="number" min="1" max="2000" value="500" required><button class="button primary" id="query" disabled>Consultar viabilidade</button></form>
+        <p class="help">Clique no mapa para posicionar a entrada, ou altere X e Y. O raio filtra candidatas; o percurso pelas ruas define a ordem.</p><p id="status" class="status" role="status" aria-live="polite">Carregando o laboratório…</p>
+        <details><summary>Como interpretar o resultado</summary><p>Uma porta só é livre quando seu estado está confirmado como livre no cenário. Estado desconhecido não confirma disponibilidade.</p><p>Uma rota ausente no grafo exige conferência. O percurso estimado não comprova o caminho físico nos postes.</p></details>
+        <button class="button secondary" id="reset" type="button" disabled>Restaurar cenário</button>
+      </section>
+      <div class="results">
+        <section class="panel map-panel"><div class="panel-heading"><div><p class="eyebrow">02 · Compare os caminhos</p><h2>Mapa esquemático</h2></div><span class="tag">Plano local · metros</span></div><canvas id="map" aria-label="Mapa esquemático das ruas, CTOs e percurso do cenário fictício" role="img"></canvas><div class="legend"><span><i class="client"></i> Entrada</span><span><i class="cto"></i> CTO</span><span><i class="route"></i> Percurso</span><span>Sem escala geográfica real</span></div></section>
+        <section class="panel report" id="report" hidden><div class="panel-heading"><div><p class="eyebrow">03 · Confira a disponibilidade</p><h2>Ficha de viabilidade</h2></div><span class="tag" id="availability">—</span></div>
+          <label for="candidate">CTOs com percurso no grafo</label><select id="candidate"></select><p id="comparison" class="help"></p>
+          <div id="ports" class="ports" aria-label="Estados das portas da CTO selecionada"></div><p id="portLegend" class="help">L = livre · O = ocupada · ? = desconhecida</p>
+          <pre id="sheet"></pre><div class="actions"><button class="button primary" id="copy" type="button">Conferir e copiar ficha</button><button class="button secondary" id="recheck" type="button">Conferir portas</button></div><p id="copyStatus" class="help" role="status" aria-live="polite"></p>
+          <details class="experiment"><summary>Experimente uma mudança de disponibilidade</summary><p>Altere apenas o estado fictício desta aba. Ao copiar, a ferramenta confere a disponibilidade novamente.</p><div class="actions"><button class="button secondary" id="occupy" type="button">Ocupar a porta escolhida</button><button class="button secondary" id="fill" type="button">Ocupar todas as livres</button></div></details>
+        </section>
+      </div>
+    </div>
+    <footer><span>Desenvolvido por <a href="https://github.com/defhnr">Carlos Henrique</a> · Projeto de portfólio</span><a href="https://github.com/defhnr/Auto-Viabilidade/blob/main/docs/ARCHITECTURE.md">Arquitetura e decisões</a></footer>
+  </main>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
