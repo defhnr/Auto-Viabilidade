@@ -1,5 +1,7 @@
 # Auto-Viabilidade · FTTH Lab
 
+![Capa do Auto-Viabilidade: mapa e percurso de fibra](docs/cover.svg)
+
 **Consulta de viabilidade de fibra por percurso de ruas e disponibilidade de portas.** Um projeto de portfólio de [Carlos Henrique](https://github.com/defhnr), voltado a redes, suporte técnico e automação.
 
 [![Testes](https://github.com/defhnr/Auto-Viabilidade/actions/workflows/ci.yml/badge.svg)](https://github.com/defhnr/Auto-Viabilidade/actions/workflows/ci.yml)
